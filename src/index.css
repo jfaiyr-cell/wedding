@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;600;700;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Noto Serif TC", "Georgia", serif;
+  --font-title: "Noto Serif TC", "PMingLiU", "MingLiU", serif;
+  --font-body: "FangSong", "STFangsong", "BiauKai", "Noto Serif TC", serif;
+  --color-vintage-bg: #F5F2ED;
+  --color-vintage-ink: #1A1A1A;
+  --color-vintage-red: #8B2500;
+  --color-vintage-gold: #B89947;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-vintage-bg);
+  color: var(--color-vintage-ink);
+  -webkit-font-smoothing: antialiased;
+}
