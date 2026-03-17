@@ -6,26 +6,43 @@ import { ChevronLeft, BookOpen, Sparkles, X } from 'lucide-react';
 export default function App() {
   const [selectedTableId, setSelectedTableId] = useState<number | null>(null);
 
-  // If URL has ?table=X, auto-select it
+  // Parse URL path to get table slug: /table/紫羅蘭 -> 紫羅蘭
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const tableParam = params.get('table');
-    if (tableParam) {
-      const id = parseInt(tableParam, 10);
-      if (tables.some(t => t.id === id)) {
-        setSelectedTableId(id);
+    const path = window.location.pathname;
+    // Extract slug from path like /table/紫羅蘭
+    const match = path.match(/^\/table\/(.+)$/);
+    if (match) {
+      const slug = decodeURIComponent(match[1]);
+      const table = tables.find(t => t.slug === slug);
+      if (table) {
+        setSelectedTableId(table.id);
       }
     }
   }, []);
 
+  // Update page title based on selected table
+  useEffect(() => {
+    if (selectedTableId !== null) {
+      const table = tables.find(t => t.id === selectedTableId);
+      if (table) {
+        document.title = `${table.name} - ${table.creator}`;
+      }
+    } else {
+      document.title = '入座指南';
+    }
+  }, [selectedTableId]);
+
   const handleSelectTable = (id: number) => {
-    setSelectedTableId(id);
-    window.history.pushState({}, '', `?table=${id}`);
+    const table = tables.find(t => t.id === id);
+    if (table) {
+      setSelectedTableId(id);
+      window.history.pushState({}, '', `/table/${table.slug}`);
+    }
   };
 
   const handleBack = () => {
     setSelectedTableId(null);
-    window.history.pushState({}, '', window.location.pathname);
+    window.history.pushState({}, '', '/table/');
   };
 
   return (
@@ -106,7 +123,7 @@ function TableDetail({ table, onBack }: { table: TableInfo, onBack: () => void }
       {/* Header Image */}
       <div className="relative h-72 w-full overflow-hidden">
         <img
-          src={table.imageUrl || `https://picsum.photos/seed/${table.imageSeed}/800/600?grayscale`}
+          src={table.imageUrl ? `${import.meta.env.BASE_URL}${table.imageUrl}` : `https://picsum.photos/seed/${table.imageSeed}/800/600?grayscale`}
           alt={table.name}
           className="w-full h-full object-cover opacity-80 cursor-pointer hover:opacity-100 transition-opacity"
           referrerPolicy="no-referrer"
@@ -142,7 +159,7 @@ function TableDetail({ table, onBack }: { table: TableInfo, onBack: () => void }
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              src={table.imageUrl || `https://picsum.photos/seed/${table.imageSeed}/800/600?grayscale`}
+              src={table.imageUrl ? `${import.meta.env.BASE_URL}${table.imageUrl}` : `https://picsum.photos/seed/${table.imageSeed}/800/600?grayscale`}
               alt={table.name}
               className="max-w-full max-h-full object-contain rounded-lg"
               onClick={(e) => e.stopPropagation()}
